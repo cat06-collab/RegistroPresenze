@@ -1,0 +1,1639 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1e293b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Presenze Sport" />
+  <title>Registro Presenze Sportive</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            excelGreen: '#00b050',
+            excelRed: '#ff0000',
+            excelYellow: '#ffff00',
+            excelBlueGray: '#d9e1f2',
+            excelPurple: '#a689b8',
+            excelOlive: '#8f8b4a',
+            excelPos: '#92d050',
+            excelNeg: '#ff6600',
+            excelNeutro: '#ddebf7',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg-app: #f1f5f9;
+      --bg-panel: #ffffff;
+      --border-grid: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+    }
+
+    html.dark {
+      --bg-app: #0f172a;
+      --bg-panel: #1e293b;
+      --border-grid: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    body {
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .excel-grid {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 0.9rem;
+    }
+
+    .excel-grid th,
+    .excel-grid td {
+      border: 1px solid var(--border-grid);
+      padding: 0.45rem 0.6rem;
+      vertical-align: middle;
+    }
+
+    .excel-grid thead th {
+      font-weight: 600;
+      user-select: none;
+    }
+
+    /* Colori stati e tipologie */
+    .cell-presente {
+      background-color: #00b050 !important;
+      color: #ffffff !important;
+      font-weight: 600;
+    }
+
+    .cell-assente {
+      background-color: #ff0000 !important;
+      color: #ffffff !important;
+      font-weight: 600;
+    }
+
+    .cell-annullato {
+      background-color: #ff0000 !important;
+      color: #ffffff !important;
+      font-weight: 600;
+    }
+
+    .cell-spostata {
+      background-color: #ff0000 !important;
+      color: #ffffff !important;
+      font-weight: 600;
+    }
+
+    .cell-non-svolto {
+      background-color: #e2e8f0 !important;
+      color: #334155 !important;
+      font-weight: 600;
+    }
+
+    html.dark .cell-non-svolto {
+      background-color: #334155 !important;
+      color: #e2e8f0 !important;
+    }
+
+    .cell-campionato {
+      background-color: #ffff00 !important;
+      color: #0f172a !important;
+      font-weight: 600;
+    }
+
+    .cell-allenamento {
+      background-color: #d9e1f2 !important;
+      color: #0f172a !important;
+    }
+
+    html.dark .cell-allenamento {
+      background-color: #283548 !important;
+      color: #e2e8f0 !important;
+    }
+
+    .cell-amichevole {
+      background-color: #a689b8 !important;
+      color: #ffffff !important;
+      font-weight: 600;
+    }
+
+    .cell-mese {
+      background-color: #8f8b4a !important;
+      color: #ffffff !important;
+      font-weight: 600;
+    }
+
+    .cell-pos {
+      background-color: #92d050 !important;
+      color: #0f172a !important;
+      font-weight: 700;
+    }
+
+    .cell-neg {
+      background-color: #ff6600 !important;
+      color: #ffffff !important;
+      font-weight: 700;
+    }
+
+    .cell-neutro {
+      background-color: #ddebf7 !important;
+      color: #0f172a !important;
+    }
+
+    html.dark .cell-neutro {
+      background-color: #1e3a5f !important;
+      color: #e2e8f0 !important;
+    }
+
+    .inline-select,
+    .inline-input {
+      background: transparent;
+      border: none;
+      width: 100%;
+      color: inherit;
+      font-size: inherit;
+      font-weight: inherit;
+      outline: none;
+    }
+
+    .inline-select option {
+      background-color: #ffffff;
+      color: #0f172a;
+    }
+
+    html.dark .inline-select option {
+      background-color: #1e293b;
+      color: #f8fafc;
+    }
+
+    /* Mobile layout (< 768px) */
+    @media (max-width: 767px) {
+      body {
+        padding-bottom: 84px;
+      }
+
+      .excel-grid thead {
+        display: none;
+      }
+
+      .excel-grid,
+      .excel-grid tbody {
+        display: block;
+        width: 100%;
+      }
+
+      .excel-grid tr.mobile-card {
+        display: block;
+        background: var(--bg-panel);
+        border: 1px solid var(--border-grid);
+        border-radius: 1rem;
+        padding: 0.85rem;
+        margin-bottom: 0.75rem;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+      }
+
+      .excel-grid tr.mobile-card td {
+        display: block;
+        border: none;
+        padding: 0;
+      }
+
+      .mobile-select,
+      .mobile-input {
+        font-size: 16px !important;
+      }
+    }
+
+    .modal-backdrop {
+      background-color: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(2px);
+    }
+  </style>
+</head>
+<body class="min-h-screen">
+
+  <!-- TOP HEADER -->
+  <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-3 sm:px-6 py-3">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm">
+          <i data-lucide="calendar-check-2" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold leading-tight">Registro Presenze Sportive</h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">Allenamenti, partite, stato di forma e statistiche stagionali</p>
+        </div>
+      </div>
+
+      <div class="flex items-center flex-wrap gap-1.5 sm:gap-2">
+        <!-- Switch Vista Mese / Stagione -->
+        <div class="inline-flex rounded-lg bg-slate-100 dark:bg-slate-800 p-0.5 border border-slate-200 dark:border-slate-700">
+          <button id="btn-view-month" onclick="setViewMode('month')" class="px-2.5 py-1 text-xs font-semibold rounded-md bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs transition">
+            Mese
+          </button>
+          <button id="btn-view-season" onclick="setViewMode('season')" class="px-2.5 py-1 text-xs font-semibold rounded-md text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">
+            Stagione
+          </button>
+        </div>
+
+        <!-- Selettore Mese -->
+        <select id="month-selector" onchange="changeMonth(this.value)" class="px-2.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none">
+        </select>
+
+        <!-- Badge Streak -->
+        <div id="streak-badge" title="Presenze consecutive attuali / Record stagionale" class="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 text-xs font-bold border border-amber-200 dark:border-amber-700/50">
+          <i data-lucide="flame" class="w-3.5 h-3.5 text-amber-600 dark:text-amber-400"></i>
+          <span id="streak-text">Streak: 0 (Max 0)</span>
+        </div>
+
+        <!-- Nuovo Mese -->
+        <button onclick="openNewMonthModal()" class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition">
+          <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+          <span>Nuovo Mese</span>
+        </button>
+
+        <!-- Aggiungi Riga -->
+        <button onclick="openEntryModal()" class="hidden md:inline-flex items-center gap-1 px-2.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 hover:opacity-90 transition">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>Nuova Riga</span>
+        </button>
+
+        <!-- Export / Import / PWA / Dark -->
+        <div class="hidden md:flex items-center gap-1.5">
+          <button onclick="exportCSV()" title="Esporta CSV per Excel" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition">
+            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+          </button>
+          <button onclick="exportJSON()" title="Salva backup JSON" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition">
+            <i data-lucide="download" class="w-4 h-4"></i>
+          </button>
+          <label title="Ripristina backup JSON" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 cursor-pointer transition">
+            <i data-lucide="upload" class="w-4 h-4"></i>
+            <input type="file" accept=".json" onchange="importJSON(event)" class="hidden" />
+          </label>
+          <button onclick="openPwaModal()" title="Installa come App (PWA)" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition">
+            <i data-lucide="smartphone" class="w-4 h-4"></i>
+          </button>
+          <button onclick="toggleDarkMode()" title="Tema Chiaro / Scuro" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition">
+            <i id="theme-icon" data-lucide="moon" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
+
+    <!-- Banner filtro attivo -->
+    <div id="filter-banner" class="hidden mb-4 px-3.5 py-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800 flex items-center justify-between text-xs sm:text-sm">
+      <div class="flex items-center gap-2 text-indigo-900 dark:text-indigo-200 font-medium">
+        <i data-lucide="filter" class="w-4 h-4 text-indigo-600 dark:text-indigo-400"></i>
+        <span>Filtro attivo: <strong id="filter-label"></strong></span>
+      </div>
+      <button onclick="clearFilter()" class="text-xs font-bold text-indigo-700 dark:text-indigo-300 hover:underline">
+        Rimuovi filtro
+      </button>
+    </div>
+
+    <!-- EMPTY STATE (PRIMA APERTURA / NESSUN MESE) -->
+    <div id="empty-state" class="hidden rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-8 sm:p-12 text-center shadow-xs">
+      <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+        <i data-lucide="calendar-plus" class="w-7 h-7"></i>
+      </div>
+      <h2 class="text-xl sm:text-2xl font-bold mb-2">Benvenuto nel Registro Presenze Sportive</h2>
+      <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-xl mx-auto mb-6">
+        Il registro è vuoto. Crea il tuo primo mese scegliendo i giorni fissi di allenamento (i giorni futuri partiranno già come <strong>Non ancora svolto</strong>) oppure aggiungi le date manualmente.
+      </p>
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <button onclick="openNewMonthModal()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-sm transition">
+          <i data-lucide="plus-circle" class="w-5 h-5"></i>
+          <span>Crea il primo mese</span>
+        </button>
+        <label class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold border border-slate-200 dark:border-slate-700 cursor-pointer transition">
+          <i data-lucide="upload" class="w-4 h-4"></i>
+          <span>Importa backup JSON</span>
+          <input type="file" accept=".json" onchange="importJSON(event)" class="hidden" />
+        </label>
+      </div>
+    </div>
+
+    <!-- VISTA MENSILE -->
+    <div id="month-view" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- COLONNA SINISTRA: TABELLA / SCHEDE (8 col) -->
+      <section id="mobile-tab-calendar" class="lg:col-span-8 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-3 sm:p-4 shadow-xs">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 id="mobile-month-heading" class="text-base sm:text-lg font-bold">Calendario</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">Modifica rapida direttamente nelle celle; i calcoli si aggiornano in tempo reale.</p>
+          </div>
+          <button onclick="openEntryModal()" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 text-xs font-semibold border border-emerald-200 dark:border-emerald-800 transition">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            <span>Aggiungi data</span>
+          </button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="excel-grid">
+            <thead>
+              <tr class="bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200">
+                <th id="table-month-header" class="bg-amber-700 text-white w-24 text-left">mese</th>
+                <th class="w-24 text-left">Data</th>
+                <th class="w-36 text-left">Pres/Ass</th>
+                <th class="w-32 text-left">Motivo</th>
+                <th class="text-left">Tipologia</th>
+                <th class="w-28 text-left">Pos-Neg</th>
+                <th class="w-10 text-center" title="Allenamento registrato (*)">*</th>
+                <th class="w-20 text-center">Azioni</th>
+              </tr>
+            </thead>
+            <tbody id="entries-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- COLONNA DESTRA: RIEPILOGO, GRAFICI, MOTIVI & LEGENDA (4 col) -->
+      <aside class="lg:col-span-4 space-y-4">
+
+        <!-- Riepilogo Numerico -->
+        <div id="mobile-tab-stats" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-sm uppercase tracking-wider text-slate-500 dark:text-slate-400">Riepilogo Mensile</h3>
+            <span id="stat-unplayed-badge" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+              Da svolgere: 0
+            </span>
+          </div>
+
+          <div class="border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden text-xs sm:text-sm">
+            <div class="flex justify-between px-3 py-2 border-b border-slate-200 dark:border-slate-700">
+              <span>Presenze allenamenti</span>
+              <strong id="stat-pres-allenamenti" class="font-mono">0</strong>
+            </div>
+            <div class="flex justify-between px-3 py-2 border-b border-slate-200 dark:border-slate-700">
+              <span>Assenze allenamenti</span>
+              <strong id="stat-ass-allenamenti" class="font-mono">0</strong>
+            </div>
+            <div class="flex justify-between px-3 py-2 border-b border-slate-200 dark:border-slate-700">
+              <span>Allenamenti/partite annullate</span>
+              <strong id="stat-annullate" class="font-mono">0</strong>
+            </div>
+            <div class="flex justify-between px-3 py-2 border-b border-slate-200 dark:border-slate-700">
+              <span>Presenze campionato</span>
+              <strong id="stat-pres-campionato" class="font-mono">0</strong>
+            </div>
+            <div class="flex justify-between px-3 py-2 bg-slate-50 dark:bg-slate-800/60 font-semibold">
+              <span>Presenze totali mensili</span>
+              <strong id="stat-totali-mensili" class="font-mono text-emerald-600 dark:text-emerald-400">0 su 0</strong>
+            </div>
+          </div>
+
+          <!-- Grafico Stato di Forma -->
+          <div class="pt-1">
+            <h4 class="font-bold text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">Stato di Forma (Pos / Neutro / Neg)</h4>
+            <div class="flex items-center gap-4">
+              <div class="relative w-24 h-24 shrink-0">
+                <svg viewBox="0 0 36 36" class="w-24 h-24 -rotate-90">
+                  <circle cx="18" cy="18" r="14" fill="none" stroke="currentColor" stroke-width="5" class="text-slate-200 dark:text-slate-700" />
+                  <circle id="donut-pos" cx="18" cy="18" r="14" fill="none" stroke="#92d050" stroke-width="5" stroke-dasharray="0 100" />
+                  <circle id="donut-neutro" cx="18" cy="18" r="14" fill="none" stroke="#60a5fa" stroke-width="5" stroke-dasharray="0 100" />
+                  <circle id="donut-neg" cx="18" cy="18" r="14" fill="none" stroke="#ff6600" stroke-width="5" stroke-dasharray="0 100" />
+                </svg>
+                <div id="donut-center-label" class="absolute inset-0 flex items-center justify-center text-xs font-bold">0%</div>
+              </div>
+              <div class="flex-1 space-y-2 text-xs">
+                <div>
+                  <div class="flex justify-between mb-0.5">
+                    <span class="font-medium text-lime-700 dark:text-lime-400">Positivo (+)</span>
+                    <span id="form-count-pos" class="font-mono font-bold">0</span>
+                  </div>
+                  <div class="h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                    <div id="bar-pos" class="h-full bg-[#92d050]" style="width: 0%"></div>
+                  </div>
+                </div>
+                <div>
+                  <div class="flex justify-between mb-0.5">
+                    <span class="font-medium text-sky-700 dark:text-sky-400">Neutro (-)</span>
+                    <span id="form-count-neutro" class="font-mono font-bold">0</span>
+                  </div>
+                  <div class="h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                    <div id="bar-neutro" class="h-full bg-sky-400" style="width: 0%"></div>
+                  </div>
+                </div>
+                <div>
+                  <div class="flex justify-between mb-0.5">
+                    <span class="font-medium text-orange-700 dark:text-orange-400">Negativo (x)</span>
+                    <span id="form-count-neg" class="font-mono font-bold">0</span>
+                  </div>
+                  <div class="h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                    <div id="bar-neg" class="h-full bg-[#ff6600]" style="width: 0%"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Motivi Assenza / Spostamento -->
+          <div class="pt-1 border-t border-slate-100 dark:border-slate-800">
+            <h4 class="font-bold text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Motivi Registrati</h4>
+            <div id="reasons-summary" class="flex flex-wrap gap-1.5 text-xs">
+              <span class="text-slate-400 italic">Nessun motivo specifico</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Legenda Interattiva -->
+        <div id="mobile-tab-legend" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs">
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 class="font-bold text-sm uppercase tracking-wider text-slate-500 dark:text-slate-400">Legenda (clicca per filtrare)</h3>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-1.5 text-xs">
+            <button onclick="toggleFilter('status', 'Presente', 'Stato: Presente')" class="flex items-center gap-2.5 p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-left transition">
+              <span class="w-7 h-5 rounded border border-slate-300 dark:border-slate-600 cell-presente shrink-0"></span>
+              <span>presente</span>
+            </button>
+            <button onclick="toggleFilter('status', 'Assente', 'Stato: Assente')" class="flex items-center gap-2.5 p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-left transition">
+              <span class="w-7 h-5 rounded border border-slate-300 dark:border-slate-600 cell-assente shrink-0"></span>
+              <span>assente</span>
+            </button>
+            <button onclick="toggleFilter('status', 'Non ancora svolto', 'Stato: Non ancora svolto')" class="flex items-center gap-2.5 p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-left transition">
+              <span class="w-7 h-5 rounded border border-slate-300 dark:border-slate-600 cell-non-svolto shrink-0"></span>
+              <span>non ancora svolto</span>
+            </button>
+            <button onclick="toggleFilter('category', 'campionato', 'Tipologia: campionato')" class="flex items-center gap-2.5 p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-left transition">
+              <span class="w-7 h-5 rounded border border-slate-300 dark:border-slate-600 cell-campionato shrink-0"></span>
+              <span>campionato</span>
+            </button>
+            <button onclick="toggleFilter('category', 'allenamento', 'Tipologia: allenamento')" class="flex items-center gap-2.5 p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-left transition">
+              <span class="w-7 h-5 rounded border border-slate-300 dark:border-slate-600 cell-allenamento shrink-0"></span>
+              <span>allenamento</span>
+            </button>
+            <button onclick="toggleFilter('category', 'amichevole', 'Tipologia: amichevole')" class="flex items-center gap-2.5 p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-left transition">
+              <span class="w-7 h-5 rounded border border-slate-300 dark:border-slate-600 cell-amichevole shrink-0"></span>
+              <span>amichevole</span>
+            </button>
+            <button onclick="toggleFilter('category', 'mese', 'Tipologia: evento/mese')" class="flex items-center gap-2.5 p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-left transition">
+              <span class="w-7 h-5 rounded border border-slate-300 dark:border-slate-600 cell-mese shrink-0"></span>
+              <span>mese / evento speciale</span>
+            </button>
+            <button onclick="toggleFilter('outcome', 'pos', 'Valutazione: Positivo')" class="flex items-center gap-2.5 p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-left transition">
+              <span class="w-7 h-5 rounded border border-slate-300 dark:border-slate-600 cell-pos shrink-0"></span>
+              <span>Allenamento positivo</span>
+            </button>
+            <button onclick="toggleFilter('outcome', 'neg', 'Valutazione: Negativo')" class="flex items-center gap-2.5 p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-left transition">
+              <span class="w-7 h-5 rounded border border-slate-300 dark:border-slate-600 cell-neg shrink-0"></span>
+              <span>Allenamento negativo</span>
+            </button>
+            <button onclick="toggleFilter('outcome', 'neutro', 'Valutazione: Neutro')" class="flex items-center gap-2.5 p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-left transition">
+              <span class="w-7 h-5 rounded border border-slate-300 dark:border-slate-600 cell-neutro shrink-0"></span>
+              <span>Allenamento neutro</span>
+            </button>
+            <button onclick="toggleFilter('logged', 'true', 'Registrato (*)')" class="flex items-center gap-2.5 p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-left transition">
+              <span class="w-7 h-5 rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 flex items-center justify-center font-bold shrink-0">*</span>
+              <span>Allenamento registrato</span>
+            </button>
+          </div>
+
+          <!-- Azioni extra su mobile dentro tab Legenda -->
+          <div class="md:hidden mt-4 pt-3 border-t border-slate-200 dark:border-slate-800 grid grid-cols-2 gap-2 text-xs font-semibold">
+            <button onclick="exportCSV()" class="flex items-center justify-center gap-1.5 p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800">
+              <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+              <span>Esporta CSV</span>
+            </button>
+            <button onclick="exportJSON()" class="flex items-center justify-center gap-1.5 p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              <span>Backup JSON</span>
+            </button>
+            <label class="flex items-center justify-center gap-1.5 p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 cursor-pointer">
+              <i data-lucide="upload" class="w-4 h-4"></i>
+              <span>Importa JSON</span>
+              <input type="file" accept=".json" onchange="importJSON(event)" class="hidden" />
+            </label>
+            <button onclick="openPwaModal()" class="flex items-center justify-center gap-1.5 p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800">
+              <i data-lucide="smartphone" class="w-4 h-4"></i>
+              <span>Installa App</span>
+            </button>
+            <button onclick="toggleDarkMode()" class="col-span-2 flex items-center justify-center gap-1.5 p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800">
+              <i data-lucide="sun-moon" class="w-4 h-4"></i>
+              <span>Cambia Tema Chiaro / Scuro</span>
+            </button>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- VISTA STAGIONE -->
+    <div id="season-view" class="hidden space-y-5">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs">
+        <h2 class="text-lg font-bold mb-4">Riepilogo Tutta la Stagione</h2>
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-6">
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+            <div class="text-xs text-slate-500 dark:text-slate-400">Presenze Totali</div>
+            <div id="season-presenze" class="text-xl font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">0 su 0</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+            <div class="text-xs text-slate-500 dark:text-slate-400">Pres. Allenamenti</div>
+            <div id="season-allenamenti" class="text-xl font-bold mt-0.5">0</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+            <div class="text-xs text-slate-500 dark:text-slate-400">Pres. Campionato</div>
+            <div id="season-campionato" class="text-xl font-bold mt-0.5">0</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+            <div class="text-xs text-slate-500 dark:text-slate-400">Assenze</div>
+            <div id="season-assenze" class="text-xl font-bold text-red-600 dark:text-red-400 mt-0.5">0</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+            <div class="text-xs text-slate-500 dark:text-slate-400">Annullate / Spostate</div>
+            <div id="season-annullate" class="text-xl font-bold mt-0.5">0</div>
+          </div>
+        </div>
+
+        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">Dettaglio per Mese</h3>
+        <div class="overflow-x-auto">
+          <table class="excel-grid">
+            <thead>
+              <tr class="bg-slate-100 dark:bg-slate-800 text-left">
+                <th>Mese</th>
+                <th>Pres. Allenamenti</th>
+                <th>Ass. Allenamenti</th>
+                <th>Pres. Campionato</th>
+                <th>Annullate/Spostate</th>
+                <th>Da svolgere</th>
+                <th>Totale Presenze</th>
+              </tr>
+            </thead>
+            <tbody id="season-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- PULSANTE FLOTTANTE MOBILE (+) -->
+  <button id="mobile-fab" onclick="openEntryModal()" aria-label="Aggiungi nuova data" class="md:hidden fixed right-4 bottom-20 z-30 w-14 h-14 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white shadow-lg flex items-center justify-center active:scale-95 transition">
+    <i data-lucide="plus" class="w-7 h-7"></i>
+  </button>
+
+  <!-- BOTTOM TAB BAR MOBILE -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 grid grid-cols-3">
+    <button id="mob-nav-calendar" onclick="switchMobileTab('calendar')" class="flex flex-col items-center justify-center py-2.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+      <i data-lucide="calendar-days" class="w-5 h-5 mb-0.5"></i>
+      <span>Calendario</span>
+    </button>
+    <button id="mob-nav-stats" onclick="switchMobileTab('stats')" class="flex flex-col items-center justify-center py-2.5 text-xs font-semibold text-slate-500 dark:text-slate-400">
+      <i data-lucide="bar-chart-3" class="w-5 h-5 mb-0.5"></i>
+      <span>Statistiche</span>
+    </button>
+    <button id="mob-nav-legend" onclick="switchMobileTab('legend')" class="flex flex-col items-center justify-center py-2.5 text-xs font-semibold text-slate-500 dark:text-slate-400">
+      <i data-lucide="palette" class="w-5 h-5 mb-0.5"></i>
+      <span>Legenda</span>
+    </button>
+  </nav>
+
+  <!-- MODAL NUOVO MESE -->
+  <div id="new-month-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold">Crea Nuovo Mese</h3>
+        <button onclick="closeModal('new-month-modal')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Mese</label>
+          <select id="new-month-select" class="mobile-select w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+            <option value="01">Gennaio (gen)</option>
+            <option value="02">Febbraio (feb)</option>
+            <option value="03">Marzo (mar)</option>
+            <option value="04">Aprile (apr)</option>
+            <option value="05">Maggio (mag)</option>
+            <option value="06">Giugno (giu)</option>
+            <option value="07">Luglio (lug)</option>
+            <option value="08">Agosto (ago)</option>
+            <option value="09">Settembre (set)</option>
+            <option value="10">Ottobre (ott)</option>
+            <option value="11">Novembre (nov)</option>
+            <option value="12">Dicembre (dic)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Anno</label>
+          <input id="new-month-year" type="number" value="2026" min="2000" max="2100" class="mobile-input w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold mb-2">Compilazione automatica giorni fissi di allenamento</label>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-2">Le date generate verranno impostate automaticamente su <strong>Non ancora svolto</strong>.</p>
+        <div id="weekday-checkboxes" class="grid grid-cols-7 gap-1.5 text-center text-xs font-semibold">
+          <label class="cursor-pointer"><input type="checkbox" value="1" class="sr-only peer" /><span class="block py-2 rounded-lg bg-slate-100 dark:bg-slate-800 peer-checked:bg-emerald-600 peer-checked:text-white border border-slate-200 dark:border-slate-700">Lun</span></label>
+          <label class="cursor-pointer"><input type="checkbox" value="2" class="sr-only peer" /><span class="block py-2 rounded-lg bg-slate-100 dark:bg-slate-800 peer-checked:bg-emerald-600 peer-checked:text-white border border-slate-200 dark:border-slate-700">Mar</span></label>
+          <label class="cursor-pointer"><input type="checkbox" value="3" class="sr-only peer" /><span class="block py-2 rounded-lg bg-slate-100 dark:bg-slate-800 peer-checked:bg-emerald-600 peer-checked:text-white border border-slate-200 dark:border-slate-700">Mer</span></label>
+          <label class="cursor-pointer"><input type="checkbox" value="4" class="sr-only peer" /><span class="block py-2 rounded-lg bg-slate-100 dark:bg-slate-800 peer-checked:bg-emerald-600 peer-checked:text-white border border-slate-200 dark:border-slate-700">Gio</span></label>
+          <label class="cursor-pointer"><input type="checkbox" value="5" class="sr-only peer" /><span class="block py-2 rounded-lg bg-slate-100 dark:bg-slate-800 peer-checked:bg-emerald-600 peer-checked:text-white border border-slate-200 dark:border-slate-700">Ven</span></label>
+          <label class="cursor-pointer"><input type="checkbox" value="6" class="sr-only peer" /><span class="block py-2 rounded-lg bg-slate-100 dark:bg-slate-800 peer-checked:bg-emerald-600 peer-checked:text-white border border-slate-200 dark:border-slate-700">Sab</span></label>
+          <label class="cursor-pointer"><input type="checkbox" value="0" class="sr-only peer" /><span class="block py-2 rounded-lg bg-slate-100 dark:bg-slate-800 peer-checked:bg-emerald-600 peer-checked:text-white border border-slate-200 dark:border-slate-700">Dom</span></label>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('new-month-modal')" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-slate-800">Annulla</button>
+        <button onclick="createNewMonth()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white">Crea Mese</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL AGGIUNGI / MODIFICA RIGA -->
+  <div id="entry-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xl space-y-3.5">
+      <div class="flex items-center justify-between">
+        <h3 id="entry-modal-title" class="text-lg font-bold">Nuova Attività</h3>
+        <button onclick="closeModal('entry-modal')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <input type="hidden" id="edit-entry-id" />
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Data</label>
+          <input id="entry-date" type="date" class="mobile-input w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Pres/Ass</label>
+          <select id="entry-status" class="mobile-select w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+            <option value="Non ancora svolto">Non ancora svolto</option>
+            <option value="Presente">Presente</option>
+            <option value="Assente">Assente</option>
+            <option value="Annullato">Annullato</option>
+            <option value="Spostata">Spostata</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold mb-1">Tipologia</label>
+        <select id="entry-category" class="mobile-select w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+          <option value="allenamento">Allenamento</option>
+          <option value="campionato">Campionato</option>
+          <option value="amichevole">Amichevole</option>
+          <option value="mese">Evento / Mese</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold mb-1">Etichetta / Nome Partita o Evento</label>
+        <input id="entry-label" type="text" placeholder="Es. Allenamento o Campionato Rosario" class="mobile-input w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold mb-1">Motivo</label>
+        <input id="entry-reason" type="text" value="/" class="mobile-input w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+        <div class="flex flex-wrap gap-1.5 mt-1.5">
+          <button type="button" onclick="setQuickReason('/')" class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-xs">/</button>
+          <button type="button" onclick="setQuickReason('Infortunio')" class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-xs">Infortunio</button>
+          <button type="button" onclick="setQuickReason('Lavoro')" class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-xs">Lavoro</button>
+          <button type="button" onclick="setQuickReason('Viaggio')" class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-xs">Viaggio</button>
+          <button type="button" onclick="setQuickReason('Studio')" class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-xs">Studio</button>
+          <button type="button" onclick="setQuickReason('Malattia')" class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-xs">Malattia</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 items-center">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Pos-Neg</label>
+          <select id="entry-outcome" class="mobile-select w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+            <option value="">-</option>
+            <option value="pos">Positivo (+)</option>
+            <option value="neutro">Neutro (-)</option>
+            <option value="neg">Negativo (x)</option>
+          </select>
+        </div>
+        <label class="flex items-center gap-2 pt-5 text-sm font-medium cursor-pointer">
+          <input id="entry-logged" type="checkbox" class="w-4 h-4 rounded" />
+          <span>Registrato (*)</span>
+        </label>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold mb-1">Note (gol, assist, minuti, sensazioni)</label>
+        <textarea id="entry-notes" rows="2" placeholder="Opzionale..." class="mobile-input w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"></textarea>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('entry-modal')" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-slate-800">Annulla</button>
+        <button onclick="saveEntryFromModal()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white">Salva</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL INFO PWA -->
+  <div id="pwa-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold">Usa come App sul Telefono</h3>
+        <button onclick="closeModal('pwa-modal')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p class="text-sm text-slate-600 dark:text-slate-300">
+        Puoi aggiungere questa pagina alla schermata Home del telefono per aprirla a schermo intero:
+      </p>
+      <ul class="text-xs sm:text-sm space-y-2 text-slate-700 dark:text-slate-300 list-disc pl-5">
+        <li><strong>iPhone / Safari:</strong> tocca il tasto <em>Condividi</em> (quadrato con freccia in su) e poi <em>Aggiungi a Home</em>.</li>
+        <li><strong>Android / Chrome:</strong> tocca il menu in alto a destra (⋮) e seleziona <em>Installa app</em> o <em>Aggiungi a schermata Home</em>.</li>
+      </ul>
+      <div class="flex justify-end pt-2">
+        <button onclick="closeModal('pwa-modal')" class="px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-600 text-white">Ho capito</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'registro_presenze_sportive_v1';
+    const THEME_KEY = 'registro_presenze_theme_v1';
+
+    const MONTH_NAMES_SHORT = {
+      '01': 'gen', '02': 'feb', '03': 'mar', '04': 'apr',
+      '05': 'mag', '06': 'giu', '07': 'lug', '08': 'ago',
+      '09': 'set', '10': 'ott', '11': 'nov', '12': 'dic'
+    };
+
+    const WEEKDAYS_IT = ['Domenica', 'Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato'];
+
+    // Stato iniziale vuoto alla prima apertura
+    let appState = {
+      currentMonth: '',
+      viewMode: 'month',
+      months: {}
+    };
+
+    let activeFilter = null;
+
+    function loadState() {
+      try {
+        const savedTheme = localStorage.getItem(THEME_KEY);
+        if (savedTheme === 'dark') {
+          document.documentElement.classList.add('dark');
+        }
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object' && parsed.months) {
+            appState = {
+              currentMonth: parsed.currentMonth || '',
+              viewMode: parsed.viewMode || 'month',
+              months: parsed.months
+            };
+          }
+        }
+      } catch (e) {
+        console.error('Errore lettura stato:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.error('Errore salvataggio stato:', e);
+      }
+    }
+
+    function toggleDarkMode() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+      updateThemeIcon();
+    }
+
+    function updateThemeIcon() {
+      const icon = document.getElementById('theme-icon');
+      if (!icon) return;
+      const isDark = document.documentElement.classList.contains('dark');
+      icon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+      lucide.createIcons();
+    }
+
+    function getDayNameFromISO(isoDate) {
+      const parts = isoDate.split('-');
+      if (parts.length !== 3) return '';
+      const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      return WEEKDAYS_IT[d.getDay()] || '';
+    }
+
+    function getDayNumberFromISO(isoDate) {
+      const parts = isoDate.split('-');
+      return parts.length === 3 ? String(Number(parts[2])) : '';
+    }
+
+    function escapeHTML(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&')
+        .replace(/</g, '<')
+        .replace(/>/g, '>')
+        .replace(/"/g, '"');
+    }
+
+function getStatusClass(status) {
+      switch (status) {
+        case 'Presente': return 'cell-presente';
+        case 'Assente': return 'cell-assente';
+        case 'Annullato': return 'cell-annullato';
+        case 'Spostata': return 'cell-spostata';
+        case 'Non ancora svolto': return 'cell-non-svolto';
+        default: return '';
+      }
+    }
+
+    function getCategoryClass(category) {
+      switch (category) {
+        case 'campionato': return 'cell-campionato';
+        case 'allenamento': return 'cell-allenamento';
+        case 'amichevole': return 'cell-amichevole';
+        case 'mese': return 'cell-mese';
+        default: return 'cell-allenamento';
+      }
+    }
+
+    function getOutcomeClass(outcome) {
+      switch (outcome) {
+        case 'pos': return 'cell-pos';
+        case 'neg': return 'cell-neg';
+        case 'neutro': return 'cell-neutro';
+        default: return '';
+      }
+    }
+
+    function setViewMode(mode) {
+      appState.viewMode = mode;
+      saveState();
+      renderAll();
+    }
+
+    function changeMonth(monthKey) {
+      appState.currentMonth = monthKey;
+      appState.viewMode = 'month';
+      saveState();
+      renderAll();
+    }
+
+    function switchMobileTab(tab) {
+      const calEl = document.getElementById('mobile-tab-calendar');
+      const statsEl = document.getElementById('mobile-tab-stats');
+      const legendEl = document.getElementById('mobile-tab-legend');
+
+      const navCal = document.getElementById('mob-nav-calendar');
+      const navStats = document.getElementById('mob-nav-stats');
+      const navLegend = document.getElementById('mob-nav-legend');
+
+      if (window.innerWidth >= 768) {
+        calEl.classList.remove('hidden');
+        statsEl.classList.remove('hidden');
+        legendEl.classList.remove('hidden');
+        return;
+      }
+
+      calEl.classList.toggle('hidden', tab !== 'calendar');
+      statsEl.classList.toggle('hidden', tab !== 'stats');
+      legendEl.classList.toggle('hidden', tab !== 'legend');
+
+      const activeClasses = ['text-emerald-600', 'dark:text-emerald-400'];
+      const inactiveClasses = ['text-slate-500', 'dark:text-slate-400'];
+
+      [navCal, navStats, navLegend].forEach(btn => {
+        btn.classList.remove(...activeClasses);
+        btn.classList.add(...inactiveClasses);
+      });
+
+      const currentBtn = tab === 'calendar' ? navCal : tab === 'stats' ? navStats : navLegend;
+      currentBtn.classList.remove(...inactiveClasses);
+      currentBtn.classList.add(...activeClasses);
+    }
+
+    function openNewMonthModal() {
+      const now = new Date();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const yyyy = String(now.getFullYear());
+      document.getElementById('new-month-select').value = mm;
+      document.getElementById('new-month-year').value = yyyy;
+      document.querySelectorAll('#weekday-checkboxes input[type="checkbox"]').forEach(cb => {
+        cb.checked = false;
+      });
+      document.getElementById('new-month-modal').classList.remove('hidden');
+    }
+
+    function createNewMonth() {
+      const mm = document.getElementById('new-month-select').value;
+      const yyyy = document.getElementById('new-month-year').value;
+      if (!yyyy) return;
+
+      const key = `${MONTH_NAMES_SHORT[mm]}-${String(yyyy).slice(-2)}`;
+      const selectedDays = Array.from(document.querySelectorAll('#weekday-checkboxes input[type="checkbox"]:checked'))
+        .map(cb => Number(cb.value));
+
+      const entries = [];
+      if (selectedDays.length > 0) {
+        const daysInMonth = new Date(Number(yyyy), Number(mm), 0).getDate();
+        for (let day = 1; day <= daysInMonth; day++) {
+          const dateObj = new Date(Number(yyyy), Number(mm) - 1, day);
+          if (selectedDays.includes(dateObj.getDay())) {
+            const iso = `${yyyy}-${mm}-${String(day).padStart(2, '0')}`;
+            entries.push({
+              id: `${Date.now()}-${day}-${Math.random().toString(36).slice(2, 6)}`,
+              date: iso,
+              status: 'Non ancora svolto',
+              reason: '/',
+              category: 'allenamento',
+              label: 'Allenamento',
+              outcome: '',
+              logged: false,
+              notes: ''
+            });
+          }
+        }
+      }
+
+      if (!appState.months[key]) {
+        appState.months[key] = { entries: [] };
+      }
+      appState.months[key].entries.push(...entries);
+      appState.months[key].entries.sort((a, b) => a.date.localeCompare(b.date));
+      appState.currentMonth = key;
+      appState.viewMode = 'month';
+      saveState();
+      closeModal('new-month-modal');
+      renderAll();
+    }
+
+    function openEntryModal(entryId = null) {
+      const monthKeys = Object.keys(appState.months);
+      if (!monthKeys.length) {
+        openNewMonthModal();
+        return;
+      }
+      if (!appState.currentMonth || !appState.months[appState.currentMonth]) {
+        appState.currentMonth = monthKeys[monthKeys.length - 1];
+      }
+
+      const monthData = appState.months[appState.currentMonth];
+      const editInput = document.getElementById('edit-entry-id');
+      const titleEl = document.getElementById('entry-modal-title');
+
+      if (entryId) {
+        const found = monthData.entries.find(e => e.id === entryId);
+        if (!found) return;
+        editInput.value = found.id;
+        titleEl.textContent = 'Modifica Attività';
+        document.getElementById('entry-date').value = found.date;
+        document.getElementById('entry-status').value = found.status;
+        document.getElementById('entry-category').value = found.category;
+        document.getElementById('entry-label').value = found.label;
+        document.getElementById('entry-reason').value = found.reason || '/';
+        document.getElementById('entry-outcome').value = found.outcome || '';
+        document.getElementById('entry-logged').checked = Boolean(found.logged);
+        document.getElementById('entry-notes').value = found.notes || '';
+      } else {
+        editInput.value = '';
+        titleEl.textContent = 'Nuova Attività';
+        const parts = appState.currentMonth.split('-');
+        const mShort = parts[0];
+        const yShort = parts[1] || '26';
+        const mm = Object.keys(MONTH_NAMES_SHORT).find(k => MONTH_NAMES_SHORT[k] === mShort) || '01';
+        const yyyy = Number(yShort) >= 70 ? `19${yShort}` : `20${yShort}`;
+        document.getElementById('entry-date').value = `${yyyy}-${mm}-01`;
+        document.getElementById('entry-status').value = 'Non ancora svolto';
+        document.getElementById('entry-category').value = 'allenamento';
+        document.getElementById('entry-label').value = 'Allenamento';
+        document.getElementById('entry-reason').value = '/';
+        document.getElementById('entry-outcome').value = '';
+        document.getElementById('entry-logged').checked = false;
+        document.getElementById('entry-notes').value = '';
+      }
+
+      document.getElementById('entry-modal').classList.remove('hidden');
+    }
+
+    function setQuickReason(reason) {
+      document.getElementById('entry-reason').value = reason;
+    }
+
+    function saveEntryFromModal() {
+      const dateVal = document.getElementById('entry-date').value;
+      if (!dateVal) return;
+
+      const statusVal = document.getElementById('entry-status').value;
+      const categoryVal = document.getElementById('entry-category').value;
+      const labelVal = document.getElementById('entry-label').value.trim() || (
+        categoryVal === 'campionato' ? 'Campionato' :
+        categoryVal === 'amichevole' ? 'Amichevole' :
+        categoryVal === 'mese' ? 'Evento' : 'Allenamento'
+      );
+      const reasonVal = document.getElementById('entry-reason').value.trim() || '/';
+      const outcomeVal = document.getElementById('entry-outcome').value;
+      const loggedVal = document.getElementById('entry-logged').checked;
+      const notesVal = document.getElementById('entry-notes').value.trim();
+      const editId = document.getElementById('edit-entry-id').value;
+
+      const [yyyy, mm] = dateVal.split('-');
+      const targetMonthKey = `${MONTH_NAMES_SHORT[mm] || 'gen'}-${yyyy.slice(-2)}`;
+
+      if (!appState.months[targetMonthKey]) {
+        appState.months[targetMonthKey] = { entries: [] };
+      }
+
+      if (editId && appState.months[appState.currentMonth]) {
+        const oldIdx = appState.months[appState.currentMonth].entries.findIndex(e => e.id === editId);
+        if (oldIdx !== -1) {
+          const updated = {
+            id: editId,
+            date: dateVal,
+            status: statusVal,
+            reason: reasonVal,
+            category: categoryVal,
+            label: labelVal,
+            outcome: outcomeVal,
+            logged: loggedVal,
+            notes: notesVal
+          };
+          appState.months[appState.currentMonth].entries.splice(oldIdx, 1);
+          appState.months[targetMonthKey].entries.push(updated);
+        }
+      } else {
+        appState.months[targetMonthKey].entries.push({
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          date: dateVal,
+          status: statusVal,
+          reason: reasonVal,
+          category: categoryVal,
+          label: labelVal,
+          outcome: outcomeVal,
+          logged: loggedVal,
+          notes: notesVal
+        });
+      }
+
+      appState.months[targetMonthKey].entries.sort((a, b) => a.date.localeCompare(b.date));
+      appState.currentMonth = targetMonthKey;
+      appState.viewMode = 'month';
+      saveState();
+      closeModal('entry-modal');
+      renderAll();
+    }
+
+    function updateInlineField(entryId, field, value) {
+      const monthData = appState.months[appState.currentMonth];
+      if (!monthData) return;
+      const entry = monthData.entries.find(e => e.id === entryId);
+      if (!entry) return;
+      entry[field] = value;
+      saveState();
+      renderAll();
+    }
+
+    function deleteEntry(entryId) {
+      const monthData = appState.months[appState.currentMonth];
+      if (!monthData) return;
+      monthData.entries = monthData.entries.filter(e => e.id !== entryId);
+      saveState();
+      renderAll();
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function openPwaModal() {
+      document.getElementById('pwa-modal').classList.remove('hidden');
+    }
+
+    function toggleFilter(type, value, label) {
+      if (activeFilter && activeFilter.type === type && activeFilter.value === value) {
+        activeFilter = null;
+      } else {
+        activeFilter = { type, value, label };
+      }
+      if (window.innerWidth < 768) {
+        switchMobileTab('calendar');
+      }
+      renderAll();
+    }
+
+    function clearFilter() {
+      activeFilter = null;
+      renderAll();
+    }
+
+    function updateFilterBanner() {
+      const banner = document.getElementById('filter-banner');
+      const labelEl = document.getElementById('filter-label');
+      if (!activeFilter) {
+        banner.classList.add('hidden');
+        return;
+      }
+      banner.classList.remove('hidden');
+      labelEl.textContent = activeFilter.label;
+    }
+
+    function computeMonthStats(entries) {
+      let presAllenamenti = 0;
+      let assAllenamenti = 0;
+      let annullate = 0;
+      let presCampionato = 0;
+      let nonSvolto = 0;
+      let pos = 0;
+      let neutro = 0;
+      let neg = 0;
+      const reasonsMap = {};
+
+      entries.forEach(e => {
+        if (e.status === 'Non ancora svolto') {
+          nonSvolto++;
+          return;
+        }
+
+        if (e.status === 'Presente') {
+          if (e.category === 'campionato') {
+            presCampionato++;
+          } else if (e.category === 'allenamento') {
+            presAllenamenti++;
+          }
+        } else if (e.status === 'Assente') {
+          if (e.category === 'allenamento') {
+            assAllenamenti++;
+          }
+          const r = (e.reason || '').trim();
+          if (r && r !== '/') {
+            reasonsMap[r] = (reasonsMap[r] || 0) + 1;
+          }
+        } else if (e.status === 'Annullato' || e.status === 'Spostata') {
+          annullate++;
+          const r = (e.reason || '').trim();
+          if (r && r !== '/') {
+            reasonsMap[r] = (reasonsMap[r] || 0) + 1;
+          }
+        }
+
+        if (e.outcome === 'pos') pos++;
+        else if (e.outcome === 'neutro') neutro++;
+        else if (e.outcome === 'neg') neg++;
+      });
+
+      const totaliPresenze = presAllenamenti + presCampionato;
+      const denominatore = totaliPresenze + assAllenamenti;
+
+      return {
+        presAllenamenti,
+        assAllenamenti,
+        annullate,
+        presCampionato,
+        nonSvolto,
+        totaliPresenze,
+        denominatore,
+        pos,
+        neutro,
+        neg,
+        reasonsMap
+      };
+    }
+function calculateAndRenderStats(entries) {
+      const stats = computeMonthStats(entries);
+
+      document.getElementById('stat-pres-allenamenti').textContent = stats.presAllenamenti;
+      document.getElementById('stat-ass-allenamenti').textContent = stats.assAllenamenti;
+      document.getElementById('stat-annullate').textContent = stats.annullate;
+      document.getElementById('stat-pres-campionato').textContent = stats.presCampionato;
+      document.getElementById('stat-totali-mensili').textContent = `${stats.totaliPresenze} su ${stats.denominatore}`;
+      document.getElementById('stat-unplayed-badge').textContent = `Da svolgere: ${stats.nonSvolto}`;
+
+      const totalForm = stats.pos + stats.neutro + stats.neg;
+      const pctPos = totalForm ? Math.round((stats.pos / totalForm) * 100) : 0;
+      const pctNeutro = totalForm ? Math.round((stats.neutro / totalForm) * 100) : 0;
+      const pctNeg = totalForm ? Math.round((stats.neg / totalForm) * 100) : 0;
+
+      document.getElementById('form-count-pos').textContent = stats.pos;
+      document.getElementById('form-count-neutro').textContent = stats.neutro;
+      document.getElementById('form-count-neg').textContent = stats.neg;
+
+      document.getElementById('bar-pos').style.width = `${pctPos}%`;
+      document.getElementById('bar-neutro').style.width = `${pctNeutro}%`;
+      document.getElementById('bar-neg').style.width = `${pctNeg}%`;
+
+      document.getElementById('donut-center-label').textContent = totalForm ? `${pctPos}%` : '0%';
+
+      const circ = 2 * Math.PI * 14;
+      const posLen = totalForm ? (stats.pos / totalForm) * circ : 0;
+      const neutroLen = totalForm ? (stats.neutro / totalForm) * circ : 0;
+      const negLen = totalForm ? (stats.neg / totalForm) * circ : 0;
+
+      const donutPos = document.getElementById('donut-pos');
+      const donutNeutro = document.getElementById('donut-neutro');
+      const donutNeg = document.getElementById('donut-neg');
+
+      donutPos.setAttribute('stroke-dasharray', `${posLen} ${circ}`);
+      donutPos.setAttribute('stroke-dashoffset', '0');
+
+      donutNeutro.setAttribute('stroke-dasharray', `${neutroLen} ${circ}`);
+      donutNeutro.setAttribute('stroke-dashoffset', `${-posLen}`);
+
+      donutNeg.setAttribute('stroke-dasharray', `${negLen} ${circ}`);
+      donutNeg.setAttribute('stroke-dashoffset', `${-(posLen + neutroLen)}`);
+
+      const reasonsContainer = document.getElementById('reasons-summary');
+      const reasonEntries = Object.entries(stats.reasonsMap);
+      if (!reasonEntries.length) {
+        reasonsContainer.innerHTML = '<span class="text-slate-400 italic">Nessun motivo specifico</span>';
+      } else {
+        reasonsContainer.innerHTML = reasonEntries
+          .map(([r, count]) => `<span class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-medium">${escapeHTML(r)}: <strong>${count}</strong></span>`)
+          .join('');
+      }
+    }
+
+    function updateGlobalStreak() {
+      const allEntries = [];
+      Object.values(appState.months).forEach(m => {
+        if (m && Array.isArray(m.entries)) {
+          allEntries.push(...m.entries);
+        }
+      });
+      allEntries.sort((a, b) => a.date.localeCompare(b.date));
+
+      let currentStreak = 0;
+      let maxStreak = 0;
+
+      allEntries.forEach(e => {
+        if (e.status === 'Non ancora svolto' || e.status === 'Annullato' || e.status === 'Spostata') {
+          return;
+        }
+        if (e.status === 'Presente') {
+          currentStreak++;
+          if (currentStreak > maxStreak) maxStreak = currentStreak;
+        } else if (e.status === 'Assente') {
+          currentStreak = 0;
+        }
+      });
+
+      document.getElementById('streak-text').textContent = `Streak: ${currentStreak} (Max ${maxStreak})`;
+    }
+
+    function renderTable(entries) {
+      const tbody = document.getElementById('entries-tbody');
+      tbody.innerHTML = '';
+
+      const filtered = entries.filter(e => {
+        if (!activeFilter) return true;
+        if (activeFilter.type === 'status') return e.status === activeFilter.value;
+        if (activeFilter.type === 'category') return e.category === activeFilter.value;
+        if (activeFilter.type === 'outcome') return e.outcome === activeFilter.value;
+        if (activeFilter.type === 'logged') return Boolean(e.logged) === (activeFilter.value === 'true');
+        return true;
+      });
+
+      if (!filtered.length) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" class="text-center py-6 text-sm text-slate-500 dark:text-slate-400">
+              Nessuna riga presente per questo mese o filtro.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      filtered.forEach(entry => {
+        const dayName = getDayNameFromISO(entry.date);
+        const dayShort = dayName.slice(0, 3).toUpperCase();
+        const dayNum = getDayNumberFromISO(entry.date);
+        const hasNotes = Boolean(entry.notes && entry.notes.trim().length > 0);
+        const showReasonOnMobile = entry.status === 'Assente' || (entry.reason && entry.reason.trim() !== '' && entry.reason.trim() !== '/');
+
+        const tr = document.createElement('tr');
+        tr.className = 'mobile-card hover:brightness-[0.99] transition';
+
+        tr.innerHTML = `
+          <!-- DESKTOP CELLS -->
+          <td class="hidden md:table-cell font-medium">${escapeHTML(dayName)}</td>
+          <td class="hidden md:table-cell font-mono font-semibold">${escapeHTML(dayNum)}</td>
+          <td class="hidden md:table-cell ${getStatusClass(entry.status)}">
+            <select onchange="updateInlineField('${entry.id}', 'status', this.value)" class="inline-select">
+              <option value="Non ancora svolto" ${entry.status === 'Non ancora svolto' ? 'selected' : ''}>Non ancora svolto</option>
+              <option value="Presente" ${entry.status === 'Presente' ? 'selected' : ''}>Presente</option>
+              <option value="Assente" ${entry.status === 'Assente' ? 'selected' : ''}>Assente</option>
+              <option value="Annullato" ${entry.status === 'Annullato' ? 'selected' : ''}>Annullato</option>
+              <option value="Spostata" ${entry.status === 'Spostata' ? 'selected' : ''}>Spostata</option>
+            </select>
+          </td>
+          <td class="hidden md:table-cell">
+            <input type="text" value="${escapeHTML(entry.reason || '/')}" onchange="updateInlineField('${entry.id}', 'reason', this.value)" class="inline-input" />
+          </td>
+          <td class="hidden md:table-cell ${getCategoryClass(entry.category)}">
+            ${escapeHTML(entry.label)}
+          </td>
+          <td class="hidden md:table-cell ${getOutcomeClass(entry.outcome)}">
+            <select onchange="updateInlineField('${entry.id}', 'outcome', this.value)" class="inline-select">
+              <option value="" ${!entry.outcome ? 'selected' : ''}>-</option>
+              <option value="pos" ${entry.outcome === 'pos' ? 'selected' : ''}>Positivo (+)</option>
+              <option value="neutro" ${entry.outcome === 'neutro' ? 'selected' : ''}>Neutro (-)</option>
+              <option value="neg" ${entry.outcome === 'neg' ? 'selected' : ''}>Negativo (x)</option>
+            </select>
+          </td>
+          <td class="hidden md:table-cell text-center">
+            <button onclick="updateInlineField('${entry.id}', 'logged', ${!entry.logged})" title="Segna come registrato (*)" class="w-6 h-6 rounded font-bold ${entry.logged ? 'bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900' : 'text-slate-400 hover:text-slate-700'}">
+              *
+            </button>
+          </td>
+          <td class="hidden md:table-cell text-center">
+            <div class="inline-flex items-center justify-center gap-1">
+              <button onclick="openEntryModal('${entry.id}')" title="${hasNotes ? escapeHTML(entry.notes) : 'Modifica / Note'}" class="p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 ${hasNotes ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500'}">
+                <i data-lucide="${hasNotes ? 'sticky-note' : 'pencil'}" class="w-4 h-4"></i>
+              </button>
+              <button onclick="deleteEntry('${entry.id}')" title="Elimina" class="p-1 rounded hover:bg-red-50 dark:hover:bg-red-950/50 text-red-600 dark:text-red-400">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </td>
+
+          <!-- MOBILE CARD CONTENT -->
+          <div class="md:hidden space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <div class="w-12 h-12 rounded-xl border border-slate-200 dark:border-slate-700 flex flex-col items-center justify-center shrink-0 overflow-hidden">
+                  <span class="w-full text-[10px] font-bold text-center py-0.5 ${getCategoryClass(entry.category)}">${escapeHTML(dayShort)}</span>
+                  <span class="text-base font-extrabold leading-none py-1">${escapeHTML(dayNum)}</span>
+                </div>
+                <div>
+                  <div class="font-bold text-sm leading-snug">${escapeHTML(entry.label)}</div>
+                  <div class="text-xs text-slate-500 dark:text-slate-400">${escapeHTML(dayName)} ${escapeHTML(dayNum)}</div>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-1">
+                <button onclick="updateInlineField('${entry.id}', 'logged', ${!entry.logged})" class="w-7 h-7 rounded-lg text-xs font-extrabold ${entry.logged ? 'bg-amber-400 text-slate-950' : 'bg-slate-100 dark:bg-slate-800 text-slate-400'}">*</button>
+                <button onclick="openEntryModal('${entry.id}')" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center ${hasNotes ? 'text-emerald-600 dark:text-emerald-400' : ''}">
+                  <i data-lucide="${hasNotes ? 'sticky-note' : 'pencil'}" class="w-3.5 h-3.5"></i>
+                </button>
+                <button onclick="deleteEntry('${entry.id}')" class="w-7 h-7 rounded-lg bg-red-50 dark:bg-red-950/50 text-red-600 dark:text-red-400 flex items-center justify-center">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <select onchange="updateInlineField('${entry.id}', 'status', this.value)" class="mobile-select w-full px-2.5 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 ${getStatusClass(entry.status)}">
+                <option value="Non ancora svolto" ${entry.status === 'Non ancora svolto' ? 'selected' : ''}>Non ancora svolto</option>
+                <option value="Presente" ${entry.status === 'Presente' ? 'selected' : ''}>Presente</option>
+                <option value="Assente" ${entry.status === 'Assente' ? 'selected' : ''}>Assente</option>
+                <option value="Annullato" ${entry.status === 'Annullato' ? 'selected' : ''}>Annullato</option>
+                <option value="Spostata" ${entry.status === 'Spostata' ? 'selected' : ''}>Spostata</option>
+              </select>
+
+              <select onchange="updateInlineField('${entry.id}', 'outcome', this.value)" class="mobile-select w-full px-2.5 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 ${getOutcomeClass(entry.outcome)}">
+                <option value="" ${!entry.outcome ? 'selected' : ''}>Forma: -</option>
+                <option value="pos" ${entry.outcome === 'pos' ? 'selected' : ''}>Positivo (+)</option>
+                <option value="neutro" ${entry.outcome === 'neutro' ? 'selected' : ''}>Neutro (-)</option>
+                <option value="neg" ${entry.outcome === 'neg' ? 'selected' : ''}>Negativo (x)</option>
+              </select>
+            </div>
+
+            ${showReasonOnMobile ? `
+              <div>
+                <input type="text" value="${escapeHTML(entry.reason || '')}" placeholder="Motivo..." onchange="updateInlineField('${entry.id}', 'reason', this.value)" class="mobile-input w-full px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+              </div>
+            ` : ''}
+
+            ${hasNotes ? `
+              <div class="text-xs text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/70 px-2.5 py-1.5 rounded-xl border border-slate-200/70 dark:border-slate-700/70">
+                ${escapeHTML(entry.notes)}
+              </div>
+            ` : ''}
+          </div>
+        `;
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderSeasonView() {
+      const seasonTbody = document.getElementById('season-tbody');
+      seasonTbody.innerHTML = '';
+
+      let totPresAll = 0;
+      let totAssAll = 0;
+      let totPresCamp = 0;
+      let totAnn = 0;
+      let totPres = 0;
+      let totDenom = 0;
+
+      const keys = Object.keys(appState.months);
+      keys.forEach(k => {
+        const mEntries = appState.months[k]?.entries || [];
+        const s = computeMonthStats(mEntries);
+
+        totPresAll += s.presAllenamenti;
+        totAssAll += s.assAllenamenti;
+        totPresCamp += s.presCampionato;
+        totAnn += s.annullate;
+        totPres += s.totaliPresenze;
+        totDenom += s.denominatore;
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="font-bold">${escapeHTML(k)}</td>
+          <td>${s.presAllenamenti}</td>
+          <td>${s.assAllenamenti}</td>
+          <td>${s.presCampionato}</td>
+          <td>${s.annullate}</td>
+          <td>${s.nonSvolto}</td>
+          <td class="font-semibold text-emerald-600 dark:text-emerald-400">${s.totaliPresenze} su ${s.denominatore}</td>
+        `;
+        seasonTbody.appendChild(tr);
+      });
+
+      document.getElementById('season-presenze').textContent = `${totPres} su ${totDenom}`;
+      document.getElementById('season-allenamenti').textContent = totPresAll;
+      document.getElementById('season-campionato').textContent = totPresCamp;
+      document.getElementById('season-assenze').textContent = totAssAll;
+      document.getElementById('season-annullate').textContent = totAnn;
+    }
+function renderAll() {
+      const monthSelector = document.getElementById('month-selector');
+      const monthKeys = Object.keys(appState.months);
+
+      monthSelector.innerHTML = '';
+      if (!monthKeys.length) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = 'Nessun mese';
+        monthSelector.appendChild(opt);
+      } else {
+        monthKeys.forEach(k => {
+          const opt = document.createElement('option');
+          opt.value = k;
+          opt.textContent = k;
+          if (k === appState.currentMonth) opt.selected = true;
+          monthSelector.appendChild(opt);
+        });
+      }
+
+      const btnMonth = document.getElementById('btn-view-month');
+      const btnSeason = document.getElementById('btn-view-season');
+      if (appState.viewMode === 'season') {
+        btnSeason.className = 'px-2.5 py-1 text-xs font-semibold rounded-md bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs transition';
+        btnMonth.className = 'px-2.5 py-1 text-xs font-semibold rounded-md text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition';
+      } else {
+        btnMonth.className = 'px-2.5 py-1 text-xs font-semibold rounded-md bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs transition';
+        btnSeason.className = 'px-2.5 py-1 text-xs font-semibold rounded-md text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition';
+      }
+
+      const emptyState = document.getElementById('empty-state');
+      const monthView = document.getElementById('month-view');
+      const seasonView = document.getElementById('season-view');
+      const mobileFab = document.getElementById('mobile-fab');
+
+      updateGlobalStreak();
+      updateFilterBanner();
+
+      if (!monthKeys.length) {
+        emptyState.classList.remove('hidden');
+        monthView.classList.add('hidden');
+        seasonView.classList.add('hidden');
+        mobileFab.classList.add('hidden');
+        lucide.createIcons();
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      if (window.innerWidth < 768 && appState.viewMode === 'month') {
+        mobileFab.classList.remove('hidden');
+      } else {
+        mobileFab.classList.add('hidden');
+      }
+
+      if (appState.viewMode === 'season') {
+        monthView.classList.add('hidden');
+        seasonView.classList.remove('hidden');
+        renderSeasonView();
+      } else {
+        seasonView.classList.add('hidden');
+        monthView.classList.remove('hidden');
+
+        if (!appState.currentMonth || !appState.months[appState.currentMonth]) {
+          appState.currentMonth = monthKeys[monthKeys.length - 1];
+        }
+
+        const currentKey = appState.currentMonth;
+        const monthData = appState.months[currentKey];
+        monthData.entries.sort((a, b) => a.date.localeCompare(b.date));
+
+        document.getElementById('table-month-header').textContent = currentKey;
+        document.getElementById('mobile-month-heading').textContent = `Calendario ${currentKey}`;
+
+        renderTable(monthData.entries);
+        calculateAndRenderStats(monthData.entries);
+      }
+
+      lucide.createIcons();
+    }
+
+    function exportCSV() {
+      const monthData = appState.months[appState.currentMonth];
+      if (!monthData) return;
+
+      const rows = [['Giorno', 'Data', 'Pres/Ass', 'Motivo', 'Tipologia', 'Pos-Neg', 'Registrato', 'Note']];
+      monthData.entries.forEach(e => {
+        rows.push([
+          getDayNameFromISO(e.date),
+          getDayNumberFromISO(e.date),
+          e.status,
+          e.reason || '/',
+          e.label,
+          e.outcome || '',
+          e.logged ? '*' : '',
+          (e.notes || '').replace(/"/g, '""')
+        ]);
+      });
+
+      const csvContent = rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(';')).join('\n');
+      const blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `presenze-${appState.currentMonth || 'export'}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'backup-presenze-sportive.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && typeof parsed === 'object' && parsed.months) {
+            appState = {
+              currentMonth: parsed.currentMonth || Object.keys(parsed.months)[0] || '',
+              viewMode: parsed.viewMode || 'month',
+              months: parsed.months
+            };
+            saveState();
+            renderAll();
+          }
+        } catch (err) {
+          alert('File JSON non valido.');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    window.addEventListener('resize', () => {
+      if (window.innerWidth >= 768) {
+        document.getElementById('mobile-tab-calendar').classList.remove('hidden');
+        document.getElementById('mobile-tab-stats').classList.remove('hidden');
+        document.getElementById('mobile-tab-legend').classList.remove('hidden');
+        document.getElementById('mobile-fab').classList.add('hidden');
+      } else {
+        switchMobileTab('calendar');
+        if (Object.keys(appState.months).length > 0 && appState.viewMode === 'month') {
+          document.getElementById('mobile-fab').classList.remove('hidden');
+        }
+      }
+    });
+
+    loadState();
+    updateThemeIcon();
+    renderAll();
+    if (window.innerWidth < 768) {
+      switchMobileTab('calendar');
+    }
+  </script>
+</body>
+</html>
