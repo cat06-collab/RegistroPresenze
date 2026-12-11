@@ -7,8 +7,6 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Presenze Sport" />
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <title>Registro Presenze Sportive</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -251,9 +249,14 @@
           </button>
         </div>
 
-        <!-- Selettore Mese -->
-        <select id="month-selector" onchange="changeMonth(this.value)" class="px-2.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none">
-        </select>
+        <!-- Selettore Mese + Elimina Mese -->
+        <div class="inline-flex items-center gap-1">
+          <select id="month-selector" onchange="changeMonth(this.value)" class="px-2.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none">
+          </select>
+          <button id="btn-delete-month" onclick="deleteCurrentMonth()" title="Elimina mese corrente" class="p-1.5 rounded-lg bg-red-50 dark:bg-red-950/50 hover:bg-red-100 dark:hover:bg-red-900/60 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-800 transition">
+            <i data-lucide="calendar-x-2" class="w-4 h-4"></i>
+          </button>
+        </div>
 
         <!-- Badge Streak -->
         <div id="streak-badge" title="Presenze consecutive attuali / Record stagionale" class="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 text-xs font-bold border border-amber-200 dark:border-amber-700/50">
@@ -359,7 +362,7 @@
                 <th class="text-left">Tipologia</th>
                 <th class="w-28 text-left">Pos-Neg</th>
                 <th class="w-10 text-center" title="Allenamento registrato (*)">*</th>
-                <th class="w-20 text-center">Azioni</th>
+                <th class="w-24 text-center">Azioni</th>
               </tr>
             </thead>
             <tbody id="entries-tbody"></tbody>
@@ -745,6 +748,29 @@
     </div>
   </div>
 
+  <!-- MODAL DESCRIZIONE / BLOCCHETTO NOTE RIGA -->
+  <div id="note-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xl space-y-3.5">
+      <div class="flex items-center justify-between">
+        <h3 id="note-modal-title" class="text-lg font-bold">Descrizione / Note</h3>
+        <button onclick="closeModal('note-modal')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <input type="hidden" id="note-entry-id" />
+      <div>
+        <label class="block text-xs font-semibold mb-1">Piccola descrizione / appunti</label>
+        <textarea id="note-textarea" rows="4" placeholder="Scrivi qui una piccola descrizione, dettagli su allenamento, gol, assist, sensazioni..." class="mobile-input w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"></textarea>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('note-modal')" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-slate-800">Annulla</button>
+        <button onclick="saveNoteFromModal()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white">Salva descrizione</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL INFO PWA -->
   <div id="pwa-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white dark:bg-slate-900 w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xl space-y-3">
@@ -787,6 +813,21 @@
     };
 
     let activeFilter = null;
+
+    function monthKeyToSortValue(key) {
+      const parts = String(key || '').split('-');
+      if (parts.length !== 2) return 0;
+      const mShort = parts[0].toLowerCase();
+      const yShort = Number(parts[1]);
+      const mmNum = Object.keys(MONTH_NAMES_SHORT).find(k => MONTH_NAMES_SHORT[k] === mShort);
+      const monthNum = mmNum ? Number(mmNum) : 0;
+      const fullYear = Number.isNaN(yShort) ? 0 : (yShort >= 70 ? 1900 + yShort : 2000 + yShort);
+      return fullYear * 100 + monthNum;
+    }
+
+    function getSortedMonthKeys() {
+      return Object.keys(appState.months).sort((a, b) => monthKeyToSortValue(a) - monthKeyToSortValue(b));
+    }
 
     function loadState() {
       try {
@@ -853,7 +894,7 @@
         .replace(/"/g, '"');
     }
 
-function getStatusClass(status) {
+    function getStatusClass(status) {
       switch (status) {
         case 'Presente': return 'cell-presente';
         case 'Assente': return 'cell-assente';
@@ -892,6 +933,23 @@ function getStatusClass(status) {
     function changeMonth(monthKey) {
       appState.currentMonth = monthKey;
       appState.viewMode = 'month';
+      saveState();
+      renderAll();
+    }
+
+    function deleteCurrentMonth() {
+      const key = appState.currentMonth;
+      if (!key || !appState.months[key]) return;
+
+      const confirmed = confirm(`Vuoi eliminare l'intero mese "${key}" e tutte le sue righe?`);
+      if (!confirmed) return;
+
+      delete appState.months[key];
+      const remainingKeys = getSortedMonthKeys();
+      appState.currentMonth = remainingKeys.length ? remainingKeys[remainingKeys.length - 1] : '';
+      if (!remainingKeys.length) {
+        appState.viewMode = 'month';
+      }
       saveState();
       renderAll();
     }
@@ -985,7 +1043,7 @@ function getStatusClass(status) {
     }
 
     function openEntryModal(entryId = null) {
-      const monthKeys = Object.keys(appState.months);
+      const monthKeys = getSortedMonthKeys();
       if (!monthKeys.length) {
         openNewMonthModal();
         return;
@@ -1030,6 +1088,33 @@ function getStatusClass(status) {
       }
 
       document.getElementById('entry-modal').classList.remove('hidden');
+    }
+
+    function openNoteModal(entryId) {
+      const monthData = appState.months[appState.currentMonth];
+      if (!monthData) return;
+      const entry = monthData.entries.find(e => e.id === entryId);
+      if (!entry) return;
+
+      const dayName = getDayNameFromISO(entry.date);
+      const dayNum = getDayNumberFromISO(entry.date);
+      document.getElementById('note-entry-id').value = entry.id;
+      document.getElementById('note-modal-title').textContent = `Descrizione • ${dayName} ${dayNum} (${entry.label})`;
+      document.getElementById('note-textarea').value = entry.notes || '';
+      document.getElementById('note-modal').classList.remove('hidden');
+    }
+
+    function saveNoteFromModal() {
+      const entryId = document.getElementById('note-entry-id').value;
+      const monthData = appState.months[appState.currentMonth];
+      if (!monthData) return;
+      const entry = monthData.entries.find(e => e.id === entryId);
+      if (!entry) return;
+
+      entry.notes = document.getElementById('note-textarea').value.trim();
+      saveState();
+      closeModal('note-modal');
+      renderAll();
     }
 
     function setQuickReason(reason) {
@@ -1214,7 +1299,8 @@ function getStatusClass(status) {
         reasonsMap
       };
     }
-function calculateAndRenderStats(entries) {
+
+    function calculateAndRenderStats(entries) {
       const stats = computeMonthStats(entries);
 
       document.getElementById('stat-pres-allenamenti').textContent = stats.presAllenamenti;
@@ -1363,8 +1449,11 @@ function calculateAndRenderStats(entries) {
           </td>
           <td class="hidden md:table-cell text-center">
             <div class="inline-flex items-center justify-center gap-1">
-              <button onclick="openEntryModal('${entry.id}')" title="${hasNotes ? escapeHTML(entry.notes) : 'Modifica / Note'}" class="p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 ${hasNotes ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500'}">
-                <i data-lucide="${hasNotes ? 'sticky-note' : 'pencil'}" class="w-4 h-4"></i>
+              <button onclick="openNoteModal('${entry.id}')" title="${hasNotes ? escapeHTML(entry.notes) : 'Descrizione / Note'}" class="p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 ${hasNotes ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500'}">
+                <i data-lucide="notebook-pen" class="w-4 h-4"></i>
+              </button>
+              <button onclick="openEntryModal('${entry.id}')" title="Modifica riga" class="p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+                <i data-lucide="pencil" class="w-4 h-4"></i>
               </button>
               <button onclick="deleteEntry('${entry.id}')" title="Elimina" class="p-1 rounded hover:bg-red-50 dark:hover:bg-red-950/50 text-red-600 dark:text-red-400">
                 <i data-lucide="trash-2" class="w-4 h-4"></i>
@@ -1388,10 +1477,13 @@ function calculateAndRenderStats(entries) {
 
               <div class="flex items-center gap-1">
                 <button onclick="updateInlineField('${entry.id}', 'logged', ${!entry.logged})" class="w-7 h-7 rounded-lg text-xs font-extrabold ${entry.logged ? 'bg-amber-400 text-slate-950' : 'bg-slate-100 dark:bg-slate-800 text-slate-400'}">*</button>
-                <button onclick="openEntryModal('${entry.id}')" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center ${hasNotes ? 'text-emerald-600 dark:text-emerald-400' : ''}">
-                  <i data-lucide="${hasNotes ? 'sticky-note' : 'pencil'}" class="w-3.5 h-3.5"></i>
+                <button onclick="openNoteModal('${entry.id}')" title="Descrizione / Note" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center ${hasNotes ? 'text-emerald-600 dark:text-emerald-400' : ''}">
+                  <i data-lucide="notebook-pen" class="w-3.5 h-3.5"></i>
                 </button>
-                <button onclick="deleteEntry('${entry.id}')" class="w-7 h-7 rounded-lg bg-red-50 dark:bg-red-950/50 text-red-600 dark:text-red-400 flex items-center justify-center">
+                <button onclick="openEntryModal('${entry.id}')" title="Modifica" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                </button>
+                <button onclick="deleteEntry('${entry.id}')" title="Elimina" class="w-7 h-7 rounded-lg bg-red-50 dark:bg-red-950/50 text-red-600 dark:text-red-400 flex items-center justify-center">
                   <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                 </button>
               </div>
@@ -1443,7 +1535,7 @@ function calculateAndRenderStats(entries) {
       let totPres = 0;
       let totDenom = 0;
 
-      const keys = Object.keys(appState.months);
+      const keys = getSortedMonthKeys();
       keys.forEach(k => {
         const mEntries = appState.months[k]?.entries || [];
         const s = computeMonthStats(mEntries);
@@ -1474,9 +1566,14 @@ function calculateAndRenderStats(entries) {
       document.getElementById('season-assenze').textContent = totAssAll;
       document.getElementById('season-annullate').textContent = totAnn;
     }
-function renderAll() {
+
+    function renderAll() {
       const monthSelector = document.getElementById('month-selector');
-      const monthKeys = Object.keys(appState.months);
+      const monthKeys = getSortedMonthKeys();
+      const btnDeleteMonth = document.getElementById('btn-delete-month');
+      if (btnDeleteMonth) {
+        btnDeleteMonth.classList.toggle('hidden', monthKeys.length === 0);
+      }
 
       monthSelector.innerHTML = '';
       if (!monthKeys.length) {
@@ -1601,10 +1698,14 @@ function renderAll() {
           const parsed = JSON.parse(e.target.result);
           if (parsed && typeof parsed === 'object' && parsed.months) {
             appState = {
-              currentMonth: parsed.currentMonth || Object.keys(parsed.months)[0] || '',
+              currentMonth: parsed.currentMonth || '',
               viewMode: parsed.viewMode || 'month',
               months: parsed.months
             };
+            const sorted = getSortedMonthKeys();
+            if (!appState.currentMonth || !appState.months[appState.currentMonth]) {
+              appState.currentMonth = sorted[sorted.length - 1] || '';
+            }
             saveState();
             renderAll();
           }
