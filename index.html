@@ -450,9 +450,43 @@
             </div>
           </div>
 
+          <!-- Analisi Sportiva Mensile Avanzata -->
+          <div class="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="font-bold text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">Analisi Rendimento &amp; Frequenza</h4>
+              <span id="stat-freq-pct" class="text-xs font-extrabold px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">0% freq.</span>
+            </div>
+
+            <!-- Barra Frequenza + Tasso Registrazione (*) -->
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80">
+                <div class="text-[11px] text-slate-500 dark:text-slate-400">Adesione Allenamenti</div>
+                <div id="stat-all-pct" class="text-sm font-bold mt-0.5">-</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80">
+                <div class="text-[11px] text-slate-500 dark:text-slate-400">Registrati (*)</div>
+                <div id="stat-logged-pct" class="text-sm font-bold mt-0.5">0 su 0</div>
+              </div>
+            </div>
+
+            <!-- Forma Recente (ultime 8 attività svolte nel mese) -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Ultime sedute svolte (cronologico)</span>
+                <span id="recent-form-caption" class="text-[11px] font-mono text-slate-400">-</span>
+              </div>
+              <div id="recent-form-dots" class="flex items-center gap-1.5 flex-wrap min-h-[24px]">
+                <span class="text-xs text-slate-400 italic">Nessuna seduta svolta</span>
+              </div>
+            </div>
+
+            <!-- Forma per Tipologia (Allenamento vs Partite) -->
+            <div id="category-form-breakdown" class="space-y-1.5 text-xs"></div>
+          </div>
+
           <!-- Motivi Assenza / Spostamento -->
-          <div class="pt-1 border-t border-slate-100 dark:border-slate-800">
-            <h4 class="font-bold text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Motivi Registrati</h4>
+          <div class="pt-3 border-t border-slate-100 dark:border-slate-800">
+            <h4 class="font-bold text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Motivi Registrati &amp; Impatto</h4>
             <div id="reasons-summary" class="flex flex-wrap gap-1.5 text-xs">
               <span class="text-slate-400 italic">Nessun motivo specifico</span>
             </div>
@@ -541,47 +575,106 @@
 
     <!-- VISTA STAGIONE -->
     <div id="season-view" class="hidden space-y-5">
-      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs">
-        <h2 class="text-lg font-bold mb-4">Riepilogo Tutta la Stagione</h2>
-        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-6">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-bold">Analisi Sportiva Stagionale</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Frequenza, stato di forma, rendimento per tipologia e trend mensili</p>
+          </div>
+          <div id="season-highlights" class="flex flex-wrap gap-2 text-xs"></div>
+        </div>
+
+        <!-- KPI Principali Stagione -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
             <div class="text-xs text-slate-500 dark:text-slate-400">Presenze Totali</div>
             <div id="season-presenze" class="text-xl font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">0 su 0</div>
+            <div id="season-presenze-pct" class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-0.5">0% frequenza</div>
           </div>
           <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
             <div class="text-xs text-slate-500 dark:text-slate-400">Pres. Allenamenti</div>
             <div id="season-allenamenti" class="text-xl font-bold mt-0.5">0</div>
+            <div id="season-allenamenti-pct" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">-</div>
           </div>
           <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
             <div class="text-xs text-slate-500 dark:text-slate-400">Pres. Campionato</div>
             <div id="season-campionato" class="text-xl font-bold mt-0.5">0</div>
+            <div id="season-amichevoli" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Amichevoli: 0</div>
           </div>
           <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
             <div class="text-xs text-slate-500 dark:text-slate-400">Assenze</div>
             <div id="season-assenze" class="text-xl font-bold text-red-600 dark:text-red-400 mt-0.5">0</div>
+            <div id="season-annullate" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Annullate: 0</div>
           </div>
           <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
-            <div class="text-xs text-slate-500 dark:text-slate-400">Annullate / Spostate</div>
-            <div id="season-annullate" class="text-xl font-bold mt-0.5">0</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400">Forma Positiva</div>
+            <div id="season-form-pct" class="text-xl font-bold text-lime-600 dark:text-lime-400 mt-0.5">0%</div>
+            <div id="season-form-split" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">+0 / -0 / x0</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+            <div class="text-xs text-slate-500 dark:text-slate-400">Registrati (*)</div>
+            <div id="season-logged" class="text-xl font-bold mt-0.5">0 su 0</div>
+            <div id="season-logged-pct" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">0% completati</div>
           </div>
         </div>
 
-        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">Dettaglio per Mese</h3>
-        <div class="overflow-x-auto">
-          <table class="excel-grid">
-            <thead>
-              <tr class="bg-slate-100 dark:bg-slate-800 text-left">
-                <th>Mese</th>
-                <th>Pres. Allenamenti</th>
-                <th>Ass. Allenamenti</th>
-                <th>Pres. Campionato</th>
-                <th>Annullate/Spostate</th>
-                <th>Da svolgere</th>
-                <th>Totale Presenze</th>
-              </tr>
-            </thead>
-            <tbody id="season-tbody"></tbody>
-          </table>
+        <!-- Trend Mensile + Forma per Tipologia + Motivi Stagionali -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-7 p-4 rounded-xl bg-slate-50/80 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Trend Frequenza &amp; Forma per Mese</h3>
+              <div class="flex items-center gap-3 text-[11px] text-slate-500 dark:text-slate-400">
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-emerald-500"></span>Presenze %</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-[#92d050]"></span>Forma + %</span>
+              </div>
+            </div>
+            <div id="season-trend-chart" class="space-y-2.5"></div>
+          </div>
+
+          <div class="lg:col-span-5 space-y-4">
+            <div class="p-4 rounded-xl bg-slate-50/80 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">Rendimento per Tipologia</h3>
+              <div id="season-category-breakdown" class="space-y-2 text-xs"></div>
+            </div>
+
+            <div class="p-4 rounded-xl bg-slate-50/80 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Motivi Assenza / Spostamento (Stagione)</h3>
+              <div id="season-reasons-summary" class="flex flex-wrap gap-1.5 text-xs"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ultime 12 Sedute Stagionali -->
+        <div class="p-4 rounded-xl bg-slate-50/80 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Sequenza Ultime 12 Attività Svolte</h3>
+            <span id="season-recent-summary" class="text-xs text-slate-500 dark:text-slate-400"></span>
+          </div>
+          <div id="season-recent-timeline" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Tabella Dettaglio per Mese -->
+        <div>
+          <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">Dettaglio per Mese</h3>
+          <div class="overflow-x-auto">
+            <table class="excel-grid">
+              <thead>
+                <tr class="bg-slate-100 dark:bg-slate-800 text-left">
+                  <th>Mese</th>
+                  <th>Pres. Allenamenti</th>
+                  <th>Ass. Allenamenti</th>
+                  <th>Pres. Campionato</th>
+                  <th>Amichevoli</th>
+                  <th>Annullate/Spostate</th>
+                  <th>Da svolgere</th>
+                  <th>Totale Presenze</th>
+                  <th>Frequenza</th>
+                  <th>Forma (+/-/x)</th>
+                </tr>
+              </thead>
+              <tbody id="season-tbody"></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>
@@ -888,10 +981,10 @@
     function escapeHTML(str) {
       if (!str) return '';
       return String(str)
-        .replace(/&/g, '&')
-        .replace(/</g, '<')
-        .replace(/>/g, '>')
-        .replace(/"/g, '"');
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
     function getStatusClass(status) {
@@ -1241,34 +1334,59 @@
     function computeMonthStats(entries) {
       let presAllenamenti = 0;
       let assAllenamenti = 0;
+      let assAltre = 0;
       let annullate = 0;
       let presCampionato = 0;
+      let presAmichevoli = 0;
+      let presEvento = 0;
       let nonSvolto = 0;
       let pos = 0;
       let neutro = 0;
       let neg = 0;
+      let loggedCount = 0;
       const reasonsMap = {};
+      const byCategory = {
+        allenamento: { label: 'Allenamenti', pres: 0, ass: 0, pos: 0, neutro: 0, neg: 0 },
+        campionato: { label: 'Campionato', pres: 0, ass: 0, pos: 0, neutro: 0, neg: 0 },
+        amichevole: { label: 'Amichevoli', pres: 0, ass: 0, pos: 0, neutro: 0, neg: 0 },
+        mese: { label: 'Eventi', pres: 0, ass: 0, pos: 0, neutro: 0, neg: 0 }
+      };
+      const playedSequence = [];
 
       entries.forEach(e => {
+        const cat = byCategory[e.category] ? e.category : 'allenamento';
+
         if (e.status === 'Non ancora svolto') {
           nonSvolto++;
           return;
         }
 
         if (e.status === 'Presente') {
+          byCategory[cat].pres++;
+          if (e.logged) loggedCount++;
+
           if (e.category === 'campionato') {
             presCampionato++;
           } else if (e.category === 'allenamento') {
             presAllenamenti++;
+          } else if (e.category === 'amichevole') {
+            presAmichevoli++;
+          } else if (e.category === 'mese') {
+            presEvento++;
           }
+          playedSequence.push(e);
         } else if (e.status === 'Assente') {
+          byCategory[cat].ass++;
           if (e.category === 'allenamento') {
             assAllenamenti++;
+          } else {
+            assAltre++;
           }
           const r = (e.reason || '').trim();
           if (r && r !== '/') {
             reasonsMap[r] = (reasonsMap[r] || 0) + 1;
           }
+          playedSequence.push(e);
         } else if (e.status === 'Annullato' || e.status === 'Spostata') {
           annullate++;
           const r = (e.reason || '').trim();
@@ -1277,27 +1395,101 @@
           }
         }
 
-        if (e.outcome === 'pos') pos++;
-        else if (e.outcome === 'neutro') neutro++;
-        else if (e.outcome === 'neg') neg++;
+        if (e.outcome === 'pos') {
+          pos++;
+          byCategory[cat].pos++;
+        } else if (e.outcome === 'neutro') {
+          neutro++;
+          byCategory[cat].neutro++;
+        } else if (e.outcome === 'neg') {
+          neg++;
+          byCategory[cat].neg++;
+        }
       });
 
       const totaliPresenze = presAllenamenti + presCampionato;
       const denominatore = totaliPresenze + assAllenamenti;
+      const totalAllPresent = presAllenamenti + presCampionato + presAmichevoli + presEvento;
+      const totalAllAbsent = assAllenamenti + assAltre;
+      const totalPlayed = totalAllPresent + totalAllAbsent;
+      const freqPct = totalPlayed ? Math.round((totalAllPresent / totalPlayed) * 100) : 0;
+      const allDenom = presAllenamenti + assAllenamenti;
+      const allPct = allDenom ? Math.round((presAllenamenti / allDenom) * 100) : null;
 
       return {
         presAllenamenti,
         assAllenamenti,
+        assAltre,
         annullate,
         presCampionato,
+        presAmichevoli,
+        presEvento,
         nonSvolto,
         totaliPresenze,
         denominatore,
+        totalAllPresent,
+        totalAllAbsent,
+        totalPlayed,
+        freqPct,
+        allPct,
+        loggedCount,
         pos,
         neutro,
         neg,
-        reasonsMap
+        reasonsMap,
+        byCategory,
+        playedSequence
       };
+    }
+
+    function renderReasonBadges(container, reasonsMap) {
+      const reasonEntries = Object.entries(reasonsMap).sort((a, b) => b[1] - a[1]);
+      if (!reasonEntries.length) {
+        container.innerHTML = '<span class="text-slate-400 italic">Nessun motivo specifico</span>';
+        return;
+      }
+      const totalReasons = reasonEntries.reduce((acc, [, c]) => acc + c, 0);
+      container.innerHTML = reasonEntries
+        .map(([r, count]) => {
+          const pct = Math.round((count / totalReasons) * 100);
+          return `<span class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-medium">${escapeHTML(r)}: <strong>${count}</strong> <span class="text-slate-400">(${pct}%)</span></span>`;
+        })
+        .join('');
+    }
+
+    function renderCategoryBreakdown(container, byCategory) {
+      const rows = Object.values(byCategory).filter(c => (c.pres + c.ass + c.pos + c.neutro + c.neg) > 0);
+      if (!rows.length) {
+        container.innerHTML = '<span class="text-slate-400 italic">Nessun dato per tipologia</span>';
+        return;
+      }
+      container.innerHTML = rows.map(c => {
+        const totAtt = c.pres + c.ass;
+        const attPct = totAtt ? Math.round((c.pres / totAtt) * 100) : 0;
+        const totF = c.pos + c.neutro + c.neg;
+        const posPct = totF ? Math.round((c.pos / totF) * 100) : 0;
+        const neuPct = totF ? Math.round((c.neutro / totF) * 100) : 0;
+        const negPct = totF ? Math.round((c.neg / totF) * 100) : 0;
+        return `
+          <div class="p-2 rounded-lg bg-slate-50/90 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-semibold">${escapeHTML(c.label)}</span>
+              <span class="font-mono text-[11px] text-slate-600 dark:text-slate-300">${c.pres}/${totAtt} (${attPct}%)</span>
+            </div>
+            ${totF > 0 ? `
+              <div class="h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden flex">
+                <div class="bg-[#92d050]" style="width:${posPct}%" title="Positivi: ${c.pos}"></div>
+                <div class="bg-sky-400" style="width:${neuPct}%" title="Neutri: ${c.neutro}"></div>
+                <div class="bg-[#ff6600]" style="width:${negPct}%" title="Negativi: ${c.neg}"></div>
+              </div>
+              <div class="flex justify-between text-[10px] text-slate-400 mt-0.5">
+                <span>Forma +: ${posPct}%</span>
+                <span>+${c.pos} / -${c.neutro} / x${c.neg}</span>
+              </div>
+            ` : `<div class="text-[10px] text-slate-400">Nessuna valutazione forma</div>`}
+          </div>
+        `;
+      }).join('');
     }
 
     function calculateAndRenderStats(entries) {
@@ -1309,6 +1501,45 @@
       document.getElementById('stat-pres-campionato').textContent = stats.presCampionato;
       document.getElementById('stat-totali-mensili').textContent = `${stats.totaliPresenze} su ${stats.denominatore}`;
       document.getElementById('stat-unplayed-badge').textContent = `Da svolgere: ${stats.nonSvolto}`;
+
+      // Nuovi indicatori sportivi mensili
+      document.getElementById('stat-freq-pct').textContent = `${stats.freqPct}% freq.`;
+      document.getElementById('stat-all-pct').textContent = stats.allPct !== null ? `${stats.allPct}% (${stats.presAllenamenti}/${stats.presAllenamenti + stats.assAllenamenti})` : '-';
+      const regPct = stats.totalAllPresent ? Math.round((stats.loggedCount / stats.totalAllPresent) * 100) : 0;
+      document.getElementById('stat-logged-pct').textContent = `${stats.loggedCount} su ${stats.totalAllPresent} (${regPct}%)`;
+
+      const recentEl = document.getElementById('recent-form-dots');
+      const recentCap = document.getElementById('recent-form-caption');
+      const last8 = stats.playedSequence.slice(-8);
+      if (!last8.length) {
+        recentEl.innerHTML = '<span class="text-xs text-slate-400 italic">Nessuna seduta svolta</span>';
+        recentCap.textContent = '-';
+      } else {
+        const last8Pres = last8.filter(x => x.status === 'Presente').length;
+        recentCap.textContent = `${last8Pres}/${last8.length} pres.`;
+        recentEl.innerHTML = last8.map(item => {
+          const dayNum = getDayNumberFromISO(item.date);
+          let badgeClass = 'bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-100';
+          let symbol = 'P';
+          if (item.status === 'Assente') {
+            badgeClass = 'cell-assente';
+            symbol = 'A';
+          } else if (item.outcome === 'pos') {
+            badgeClass = 'cell-pos';
+            symbol = '+';
+          } else if (item.outcome === 'neg') {
+            badgeClass = 'cell-neg';
+            symbol = 'x';
+          } else if (item.outcome === 'neutro') {
+            badgeClass = 'cell-neutro';
+            symbol = '-';
+          }
+          const title = `${dayNum} ${item.label}: ${item.status}${item.outcome ? ' (' + item.outcome + ')' : ''}`;
+          return `<span title="${escapeHTML(title)}" class="w-7 h-7 rounded-lg text-[11px] font-bold flex flex-col items-center justify-center leading-none border border-black/10 ${badgeClass}"><span>${dayNum}</span><span class="text-[9px] opacity-85">${symbol}</span></span>`;
+        }).join('');
+      }
+
+      renderCategoryBreakdown(document.getElementById('category-form-breakdown'), stats.byCategory);
 
       const totalForm = stats.pos + stats.neutro + stats.neg;
       const pctPos = totalForm ? Math.round((stats.pos / totalForm) * 100) : 0;
@@ -1343,15 +1574,7 @@
       donutNeg.setAttribute('stroke-dasharray', `${negLen} ${circ}`);
       donutNeg.setAttribute('stroke-dashoffset', `${-(posLen + neutroLen)}`);
 
-      const reasonsContainer = document.getElementById('reasons-summary');
-      const reasonEntries = Object.entries(stats.reasonsMap);
-      if (!reasonEntries.length) {
-        reasonsContainer.innerHTML = '<span class="text-slate-400 italic">Nessun motivo specifico</span>';
-      } else {
-        reasonsContainer.innerHTML = reasonEntries
-          .map(([r, count]) => `<span class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-medium">${escapeHTML(r)}: <strong>${count}</strong></span>`)
-          .join('');
-      }
+      renderReasonBadges(document.getElementById('reasons-summary'), stats.reasonsMap);
     }
 
     function updateGlobalStreak() {
@@ -1526,14 +1749,38 @@
 
     function renderSeasonView() {
       const seasonTbody = document.getElementById('season-tbody');
+      const trendContainer = document.getElementById('season-trend-chart');
+      const highlightsContainer = document.getElementById('season-highlights');
+      const timelineContainer = document.getElementById('season-recent-timeline');
+      const recentSummaryEl = document.getElementById('season-recent-summary');
+
       seasonTbody.innerHTML = '';
+      trendContainer.innerHTML = '';
 
       let totPresAll = 0;
       let totAssAll = 0;
       let totPresCamp = 0;
+      let totPresAmic = 0;
       let totAnn = 0;
       let totPres = 0;
       let totDenom = 0;
+      let totAllPresent = 0;
+      let totPlayed = 0;
+      let totPos = 0;
+      let totNeutro = 0;
+      let totNeg = 0;
+      let totLogged = 0;
+
+      const seasonReasons = {};
+      const seasonByCat = {
+        allenamento: { label: 'Allenamenti', pres: 0, ass: 0, pos: 0, neutro: 0, neg: 0 },
+        campionato: { label: 'Campionato', pres: 0, ass: 0, pos: 0, neutro: 0, neg: 0 },
+        amichevole: { label: 'Amichevoli', pres: 0, ass: 0, pos: 0, neutro: 0, neg: 0 },
+        mese: { label: 'Eventi', pres: 0, ass: 0, pos: 0, neutro: 0, neg: 0 }
+      };
+      const allPlayedEntries = [];
+      let bestMonth = null;
+      let worstMonth = null;
 
       const keys = getSortedMonthKeys();
       keys.forEach(k => {
@@ -1543,9 +1790,63 @@
         totPresAll += s.presAllenamenti;
         totAssAll += s.assAllenamenti;
         totPresCamp += s.presCampionato;
+        totPresAmic += s.presAmichevoli;
         totAnn += s.annullate;
         totPres += s.totaliPresenze;
         totDenom += s.denominatore;
+        totAllPresent += s.totalAllPresent;
+        totPlayed += s.totalPlayed;
+        totPos += s.pos;
+        totNeutro += s.neutro;
+        totNeg += s.neg;
+        totLogged += s.loggedCount;
+
+        Object.entries(s.reasonsMap).forEach(([r, c]) => {
+          seasonReasons[r] = (seasonReasons[r] || 0) + c;
+        });
+
+        Object.keys(seasonByCat).forEach(cat => {
+          seasonByCat[cat].pres += s.byCategory[cat].pres;
+          seasonByCat[cat].ass += s.byCategory[cat].ass;
+          seasonByCat[cat].pos += s.byCategory[cat].pos;
+          seasonByCat[cat].neutro += s.byCategory[cat].neutro;
+          seasonByCat[cat].neg += s.byCategory[cat].neg;
+        });
+
+        s.playedSequence.forEach(item => {
+          allPlayedEntries.push({ ...item, monthKey: k });
+        });
+
+        const monthFormTot = s.pos + s.neutro + s.neg;
+        const monthPosPct = monthFormTot ? Math.round((s.pos / monthFormTot) * 100) : 0;
+
+        if (s.totalPlayed > 0) {
+          if (!bestMonth || s.freqPct > bestMonth.freqPct) {
+            bestMonth = { key: k, freqPct: s.freqPct };
+          }
+          if (!worstMonth || s.freqPct < worstMonth.freqPct) {
+            worstMonth = { key: k, freqPct: s.freqPct };
+          }
+        }
+
+        // Riga trend mensile
+        const trendRow = document.createElement('div');
+        trendRow.className = 'space-y-1';
+        trendRow.innerHTML = `
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold">${escapeHTML(k)}</span>
+            <span class="font-mono text-[11px] text-slate-600 dark:text-slate-300">Pres. ${s.freqPct}% (${s.totalAllPresent}/${s.totalPlayed}) • Forma + ${monthPosPct}%</span>
+          </div>
+          <div class="space-y-1">
+            <div class="h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+              <div class="h-full bg-emerald-500 rounded-full" style="width:${s.freqPct}%"></div>
+            </div>
+            <div class="h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+              <div class="h-full bg-[#92d050] rounded-full" style="width:${monthPosPct}%"></div>
+            </div>
+          </div>
+        `;
+        trendContainer.appendChild(trendRow);
 
         const tr = document.createElement('tr');
         tr.innerHTML = `
@@ -1553,18 +1854,82 @@
           <td>${s.presAllenamenti}</td>
           <td>${s.assAllenamenti}</td>
           <td>${s.presCampionato}</td>
+          <td>${s.presAmichevoli}</td>
           <td>${s.annullate}</td>
           <td>${s.nonSvolto}</td>
           <td class="font-semibold text-emerald-600 dark:text-emerald-400">${s.totaliPresenze} su ${s.denominatore}</td>
+          <td class="font-mono font-bold">${s.freqPct}%</td>
+          <td class="font-mono text-xs">+${s.pos} / -${s.neutro} / x${s.neg}</td>
         `;
         seasonTbody.appendChild(tr);
       });
 
+      const seasonFreqPct = totPlayed ? Math.round((totAllPresent / totPlayed) * 100) : 0;
+      const seasonAllDenom = totPresAll + totAssAll;
+      const seasonAllPct = seasonAllDenom ? Math.round((totPresAll / seasonAllDenom) * 100) : 0;
+      const seasonFormTot = totPos + totNeutro + totNeg;
+      const seasonFormPct = seasonFormTot ? Math.round((totPos / seasonFormTot) * 100) : 0;
+      const seasonLoggedPct = totAllPresent ? Math.round((totLogged / totAllPresent) * 100) : 0;
+
       document.getElementById('season-presenze').textContent = `${totPres} su ${totDenom}`;
+      document.getElementById('season-presenze-pct').textContent = `${seasonFreqPct}% frequenza`;
       document.getElementById('season-allenamenti').textContent = totPresAll;
+      document.getElementById('season-allenamenti-pct').textContent = `${seasonAllPct}% su ${seasonAllDenom}`;
       document.getElementById('season-campionato').textContent = totPresCamp;
+      document.getElementById('season-amichevoli').textContent = `Amichevoli: ${totPresAmic}`;
       document.getElementById('season-assenze').textContent = totAssAll;
-      document.getElementById('season-annullate').textContent = totAnn;
+      document.getElementById('season-annullate').textContent = `Annullate: ${totAnn}`;
+      document.getElementById('season-form-pct').textContent = `${seasonFormPct}%`;
+      document.getElementById('season-form-split').textContent = `+${totPos} / -${totNeutro} / x${totNeg}`;
+      document.getElementById('season-logged').textContent = `${totLogged} su ${totAllPresent}`;
+      document.getElementById('season-logged-pct').textContent = `${seasonLoggedPct}% completati`;
+
+      // Highlights
+      const hlBadges = [];
+      if (bestMonth) {
+        hlBadges.push(`<span class="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 font-semibold">Top mese: ${escapeHTML(bestMonth.key)} (${bestMonth.freqPct}%)</span>`);
+      }
+      if (worstMonth && bestMonth && worstMonth.key !== bestMonth.key) {
+        hlBadges.push(`<span class="px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 font-semibold">Mese più critico: ${escapeHTML(worstMonth.key)} (${worstMonth.freqPct}%)</span>`);
+      }
+      highlightsContainer.innerHTML = hlBadges.join('');
+
+      renderCategoryBreakdown(document.getElementById('season-category-breakdown'), seasonByCat);
+      renderReasonBadges(document.getElementById('season-reasons-summary'), seasonReasons);
+
+      // Ultime 12 attività svolte
+      allPlayedEntries.sort((a, b) => a.date.localeCompare(b.date));
+      const last12 = allPlayedEntries.slice(-12);
+      if (!last12.length) {
+        timelineContainer.innerHTML = '<span class="text-xs text-slate-400 italic">Nessuna attività svolta registrata</span>';
+        recentSummaryEl.textContent = '';
+      } else {
+        const last12Pres = last12.filter(x => x.status === 'Presente').length;
+        const last12Pos = last12.filter(x => x.outcome === 'pos').length;
+        recentSummaryEl.textContent = `${last12Pres}/${last12.length} presenze • ${last12Pos} positive`;
+        timelineContainer.innerHTML = last12.map(item => {
+          const dayNum = getDayNumberFromISO(item.date);
+          let cls = 'bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-100';
+          let tag = 'Pres';
+          if (item.status === 'Assente') {
+            cls = 'cell-assente';
+            tag = 'Ass';
+          } else if (item.outcome === 'pos') {
+            cls = 'cell-pos';
+            tag = '+';
+          } else if (item.outcome === 'neg') {
+            cls = 'cell-neg';
+            tag = 'x';
+          } else if (item.outcome === 'neutro') {
+            cls = 'cell-neutro';
+            tag = '-';
+          }
+          return `<div title="${escapeHTML(item.monthKey + ' • ' + dayNum + ' ' + item.label)}" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border border-black/10 ${cls}">
+            <div>${escapeHTML(dayNum)} ${escapeHTML(item.monthKey.split('-')[0])}</div>
+            <div class="text-[10px] opacity-85">${escapeHTML(item.label.slice(0, 10))} (${tag})</div>
+          </div>`;
+        }).join('');
+      }
     }
 
     function renderAll() {
